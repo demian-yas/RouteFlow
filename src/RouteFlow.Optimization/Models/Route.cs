@@ -13,6 +13,8 @@ public class Route
 
     public IReadOnlyList<Order> Orders => _orders.AsReadOnly();
 
+    public int LastMatrixIndexOrder => _orders.LastOrDefault()?.MatrixIndex ?? 0;
+
     public decimal TotalWeight { get; private set; } = 0;
 
     public long TotalDistance { get; set; } = 0;

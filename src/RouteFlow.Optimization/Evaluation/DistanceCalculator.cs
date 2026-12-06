@@ -20,4 +20,9 @@ public class DistanceCalculator
         
         return distance;
     }
+
+    public static long CalculateAppendDelta(int lastMatrixIndex, int newMatrixIndex, int[][] distanceMatrix)
+    {
+        return (distanceMatrix[lastMatrixIndex][newMatrixIndex] + distanceMatrix[newMatrixIndex][0]) - distanceMatrix[lastMatrixIndex][0];
+    }
 }
