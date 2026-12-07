@@ -31,4 +31,21 @@ public class RouteScheduleCalculator
         
         return routeSchedule;
     }
+
+    public static (RouteStop Stop, DateTimeOffset ReturnTime) CalculateAppendSchedule(
+        DateTimeOffset lastCompletionTime, 
+        int lastMatrixIndex, 
+        Order newOrder,
+        int[][] timeMatrix,
+        TimeSpan serviceTime)
+    {
+        var arrivalTime = lastCompletionTime.AddSeconds(timeMatrix[lastMatrixIndex][newOrder.MatrixIndex]);
+        var completionTime = arrivalTime.Add(serviceTime);
+
+        var stop = new RouteStop(newOrder, arrivalTime, completionTime);
+        
+        var returnTime = completionTime.AddSeconds(timeMatrix[newOrder.MatrixIndex][0]);
+        
+        return (stop, returnTime);
+    }
 }
