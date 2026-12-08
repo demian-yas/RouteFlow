@@ -30,6 +30,10 @@ public class Route
         TotalWeight += order.Weight;
     }
 
+    public void RecorderOrders(IReadOnlyList<Order> orders)
+    {
+    }
+
     public void InsertOrder(int index,Order order)
     {
         _orders.Insert(index, order);
