@@ -12,6 +12,8 @@ public class RouteSchedule
     
     public IReadOnlyList<RouteStop> Stops => _stops.AsReadOnly();
 
+    public DateTimeOffset LastCompletionTime => _stops.LastOrDefault()?.CompletionTime ?? DepartureTime;
+    
     public DateTimeOffset DepartureTime { get; private set; }
 
     public DateTimeOffset ReturnTime { get; private set; }

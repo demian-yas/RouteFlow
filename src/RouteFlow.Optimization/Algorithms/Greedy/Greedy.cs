@@ -1,41 +1,81 @@
-﻿using RouteFlow.Optimization.Models;
+﻿using RouteFlow.Optimization.Constraints;
+using RouteFlow.Optimization.Evaluation;
+using RouteFlow.Optimization.Models;
 
 namespace RouteFlow.Optimization.Algorithms.Greedy;
 
-public class Greedy
+public static class Greedy
 {
-    private Greedy(int[][] distanceMatrix, int[][] timeMatrix, List<Vehicle> vehicles, List<Order> order)
+    public static OptimizationResult Optimize(OptimizationRequest optimizationRequest)
     {
-        DistanceMatrix = distanceMatrix;
-        TimeMatrix = timeMatrix;
-        Vehicles = vehicles;
-        Orders = order;
-    }
-    
-    public int[][] DistanceMatrix { get; private set; }
-    public int[][] TimeMatrix { get; private set; }
-    public List<Vehicle> Vehicles { get; private set; }
-    public List<Order> Orders { get; private set; }
+        var orders = optimizationRequest.Orders
+            .OrderBy(o => o.DeadlineTime).ToList();
 
+        var routeResults = optimizationRequest.Vehicles
+            .Select(v => new RouteResult(new Route(v), new RouteSchedule(optimizationRequest.DepartureTime)))
+            .ToList();
 
-    public static Greedy Create(
-        int[][] distanceMatrix, 
-        int[][] timeMatrix, 
-        IEnumerable<Vehicle> vehicles, 
-        IEnumerable<Order> order)
-    {
-        // Должны быть проверки
-
-        var vehicleList = vehicles.ToList();
-        var orderList = order.OrderBy(o => o.DeadlineTime).ToList();
+        List<Order> unassignedOrders = [];
         
-        var greedy = new Greedy(distanceMatrix, timeMatrix, vehicleList, orderList);
-        
-        return greedy;
-    }
+        foreach (var order in orders)
+        {
+            AppendCandidate? candidate = null;
+            
+            foreach (var routeResult in routeResults)
+            {
+                if (!CapacityConstraint.CanAddOrder(routeResult.Route, order))
+                    continue;
+                
+                var routeSchedule = RouteScheduleCalculator.CalculateAppendSchedule(
+                    routeResult.RouteSchedule.LastCompletionTime,
+                    routeResult.Route.LastMatrixIndexOrder,
+                    order,
+                    optimizationRequest.TimeMatrix,
+                    optimizationRequest.ServiceTime);
+                
+                if (!DeadlineConstraint.CheckDeadline(routeSchedule.Stop))
+                    continue;
 
-    //public Dictionary<int, Result> Optimize()
-    //{
-    //    
-    //}
+                if (!RouteDurationConstraint.CheckDuration(
+                        optimizationRequest.DepartureTime,
+                        routeSchedule.ReturnTime,
+                        optimizationRequest.MaxRouteDuration))
+                    continue;
+
+                var distance = DistanceCalculator.CalculateAppendDelta(
+                    routeResult.Route.LastMatrixIndexOrder,
+                    order.MatrixIndex,
+                    optimizationRequest.DistanceMatrix);
+
+                if (candidate is null || candidate.DistanceDelta > distance)
+                {
+                    candidate = new AppendCandidate(
+                        routeResult, 
+                        distance, 
+                        routeSchedule.Stop,
+                        routeSchedule.ReturnTime);
+                }
+            }
+
+            if (candidate is null)
+            {
+                unassignedOrders.Add(order);
+                continue;
+            }
+            
+            candidate.RouteResult.Route.AddOrder(order);
+            candidate.RouteResult.RouteSchedule.AddStop(candidate.Stop, candidate.ReturnTime);
+        }
+
+        foreach (var routeResult in routeResults)
+        {
+            var totalDistance = DistanceCalculator.CalculateDistance(
+                routeResult.Route.Orders, optimizationRequest.DistanceMatrix);
+
+            routeResult.Route.TotalDistance = totalDistance;
+            routeResult.Route.TotalTime = routeResult.RouteSchedule.TotalTime;
+        }
+        
+        return new OptimizationResult(routeResults, unassignedOrders);
+    }
 }
