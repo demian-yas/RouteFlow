@@ -20,6 +20,23 @@ public class RouteSchedule
 
     public long TotalTime => (long)(ReturnTime - DepartureTime).TotalSeconds;
 
+    public void UpdateSchedule(RouteSchedule schedule)
+    {
+        if (DepartureTime != schedule.DepartureTime)
+        {
+            throw new ArgumentException(
+                "Departure times must match.",
+                nameof(schedule));
+        }
+        
+        var newStops = schedule.Stops.ToList();
+        
+        _stops.Clear();
+        _stops.AddRange(newStops);
+        
+        ReturnTime = schedule.ReturnTime;
+    }
+
     public void AddStop(RouteStop stop, DateTimeOffset returnTime)
     {
         _stops.Add(stop);
