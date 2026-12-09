@@ -30,8 +30,23 @@ public class Route
         TotalWeight += order.Weight;
     }
 
-    public void RecorderOrders(IReadOnlyList<Order> orders)
+    public void ReorderOrders(IReadOnlyList<Order> orders)
     {
+        HashSet<int> ids = _orders.Select(o => o.Id).ToHashSet();
+
+        if (_orders.Count != orders.Count ||
+            ids.Count != _orders.Count ||
+            !ids.SetEquals(orders.Select(o => o.Id)))
+        {
+            throw new ArgumentException(
+                "The new sequence must contain the same orders.",
+                nameof(orders));
+        }
+        
+        var newOrders = orders.ToList();
+        
+        _orders.Clear();
+        _orders.AddRange(newOrders);
     }
 
     public void InsertOrder(int index,Order order)
