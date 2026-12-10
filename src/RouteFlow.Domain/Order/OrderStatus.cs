@@ -1,4 +1,4 @@
-﻿namespace RouteFlow.Domain;
+﻿namespace RouteFlow.Domain.Order;
 
 public enum OrderStatus
 {
