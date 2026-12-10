@@ -4,10 +4,14 @@ namespace RouteFlow.Application.Abstractions.Repositories;
 
 public interface IWarehouseRepository
 {
-    public Task AddAsync(
+    Task AddAsync(
         Warehouse warehouse,
         CancellationToken ct = default);
 
-    public Task<Warehouse?> GetAsync(
+    Task UpdateAsync(
+        Warehouse warehouse,
+        CancellationToken ct = default);
+
+    Task<Warehouse?> GetAsync(
         CancellationToken ct = default);
 }

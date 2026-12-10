@@ -1,32 +1,37 @@
 ﻿using RouteFlow.Domain.Delivery;
+using RouteFlow.Domain.Order;
 
 namespace RouteFlow.Application.Abstractions.Repositories;
 
 public interface IDeliveryRouteRepository
 {
-    public Task AddAsync(
+    Task AddAsync(
         DeliveryRoute route,
         CancellationToken ct = default);
 
-    public Task AddRangeAsync(
+    Task UpdateAsync(
+        DeliveryRoute route,
+        CancellationToken ct = default);
+
+    Task AddRangeAsync(
         IReadOnlyCollection<DeliveryRoute> routes,
         CancellationToken ct = default);
 
-    public Task<DeliveryRoute?> GetByIdAsync(
+    Task<DeliveryRoute?> GetByIdAsync(
         int id,
         CancellationToken ct = default);
 
-    public Task<IReadOnlyList<DeliveryRoute>> GetAllAsync(
+    Task<IReadOnlyList<DeliveryRoute>> GetAllAsync(
         CancellationToken ct = default);
 
-    public Task<IReadOnlyList<DeliveryRoute>> GetByDriverIdAsync(
+    Task<IReadOnlyList<DeliveryRoute>> GetByDriverIdAsync(
         Guid driverId,
         CancellationToken ct = default);
 
-    public Task<IReadOnlyList<DeliveryRoute>> GetByVehicleIdAsync(
+    Task<IReadOnlyList<DeliveryRoute>> GetByVehicleIdAsync(
         int vehicleId,
         CancellationToken ct = default);
 
-    public Task<IReadOnlyList<DeliveryRoute>> GetActiveAsync(
+    Task<IReadOnlyList<DeliveryRoute>> GetActiveAsync(
         CancellationToken ct = default);
 }
