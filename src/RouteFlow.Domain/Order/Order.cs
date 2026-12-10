@@ -21,7 +21,7 @@ public class Order
         Latitude = latitude;
         Longitude = longitude;
         Weight = weight;
-        DeadlineTime = deadlineTime;
+        DeadlineTime = deadlineTime.ToUniversalTime();
         Comment = comment;
 
         Status = OrderStatus.Pending;
@@ -113,7 +113,7 @@ public class Order
         Latitude = latitude;
         Longitude = longitude;
         Weight = weight;
-        DeadlineTime = deadlineTime;
+        DeadlineTime = deadlineTime.ToUniversalTime();
         Comment = comment;
 
         UpdatedAt = DateTimeOffset.UtcNow;
