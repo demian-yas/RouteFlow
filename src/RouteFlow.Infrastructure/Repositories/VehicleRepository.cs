@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+using RouteFlow.Domain;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using RouteFlow.Application.Abstractions.Repositories;
 using RouteFlow.Domain.Vehicle;
 
@@ -18,7 +20,7 @@ public class VehicleRepository : IVehicleRepository
         CancellationToken ct = default)
     {
         await _dbContext.Vehicles.AddAsync(vehicle, ct);
-        await _dbContext.SaveChangesAsync(ct);
+        await SaveVehicleAsync(ct);
     }
 
     public async Task UpdateAsync(
@@ -26,7 +28,23 @@ public class VehicleRepository : IVehicleRepository
         CancellationToken ct = default)
     {
         _dbContext.Vehicles.Update(vehicle);
-        await _dbContext.SaveChangesAsync(ct);
+        await SaveVehicleAsync(ct);
+    }
+
+    private async Task SaveVehicleAsync(CancellationToken ct)
+    {
+        try
+        {
+            await _dbContext.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_vehicles_LicensePlate"
+        })
+        {
+            throw new BusinessConflictException("The license plate is already in use.", exception);
+        }
     }
 
     public async Task<Vehicle?> GetByIdAsync(

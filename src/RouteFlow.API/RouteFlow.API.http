@@ -1,6 +1,4 @@
-@RouteFlow.API_HostAddress = http://localhost:5010
+@host = http://localhost:5010
 
-GET {{RouteFlow.API_HostAddress}}/weatherforecast/
+GET {{host}}/openapi/v1.json
 Accept: application/json
-
-###

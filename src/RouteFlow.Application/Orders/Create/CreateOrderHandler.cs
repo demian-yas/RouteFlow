@@ -12,7 +12,7 @@ public class CreateOrderHandler
         _orderRepository = orderRepository;
     }
 
-    public async Task<int> HandleAsync(
+    public async Task<OrderDto> HandleAsync(
         CreateOrderCommand command,
         Guid createdBy,
         CancellationToken ct = default)
@@ -30,6 +30,6 @@ public class CreateOrderHandler
 
         await _orderRepository.AddAsync(order, ct);
 
-        return order.Id;
+        return OrderDto.From(order);
     }
 }

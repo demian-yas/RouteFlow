@@ -1,4 +1,4 @@
-﻿namespace RouteFlow.Domain.Delivery;
+namespace RouteFlow.Domain.Delivery;
 
 public class DeliveryStop
 {
@@ -56,7 +56,7 @@ public class DeliveryStop
     {
         if (IsCompleted)
         {
-            throw new InvalidOperationException(
+            throw new BusinessConflictException(
                 "Stop is already completed.");
         }
 

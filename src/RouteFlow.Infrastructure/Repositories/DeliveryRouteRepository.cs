@@ -25,7 +25,9 @@ public class DeliveryRouteRepository : IDeliveryRouteRepository
         DeliveryRoute route,
         CancellationToken ct = default)
     {
-        _dbContext.DeliveryRoutes.Update(route);
+        if (_dbContext.Entry(route).State == EntityState.Detached)
+            _dbContext.DeliveryRoutes.Update(route);
+        
         await _dbContext.SaveChangesAsync(ct);
     }
 

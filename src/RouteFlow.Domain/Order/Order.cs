@@ -1,4 +1,4 @@
-﻿namespace RouteFlow.Domain.Order;
+namespace RouteFlow.Domain.Order;
 
 public class Order
 {
@@ -163,7 +163,7 @@ public class Order
     {
         if (Status != expectedStatus)
         {
-            throw new InvalidOperationException(
+            throw new BusinessConflictException(
                 $"Expected status {expectedStatus}, but current status is {Status}.");
         }
     }

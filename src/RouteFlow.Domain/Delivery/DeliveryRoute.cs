@@ -1,4 +1,4 @@
-﻿namespace RouteFlow.Domain.Delivery;
+namespace RouteFlow.Domain.Delivery;
 
 public class DeliveryRoute
 {
@@ -123,7 +123,7 @@ public class DeliveryRoute
         EnsureStatus(DeliveryRouteStatus.InProgress);
 
         if (_stops.Any(stop => !stop.IsCompleted))
-            throw new InvalidOperationException(
+            throw new BusinessConflictException(
                 "All stops must be completed.");
 
         ActualReturnTime = DateTimeOffset.UtcNow;
@@ -143,7 +143,7 @@ public class DeliveryRoute
     private void EnsureStatus(DeliveryRouteStatus expectedStatus)
     {
         if (Status != expectedStatus)
-            throw new InvalidOperationException(
+            throw new BusinessConflictException(
                 $"Expected status {expectedStatus}, but current status is {Status}.");
     }
 }
