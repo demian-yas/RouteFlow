@@ -27,6 +27,7 @@ public static class Inject
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<Abstractions.Routing.AddressCoordinates>();
         services.AddScoped<GetOrderByIdHandler>();
         services.AddScoped<GetAllOrdersHandler>();
         services.AddScoped<UpdateOrderHandler>();
@@ -52,6 +53,8 @@ public static class Inject
         services.AddScoped<CancelDeliveryRouteHandler>();
         services.AddScoped<CompleteDeliveryStopHandler>();
         
+        services.AddScoped<Optimization.Optimize.OptimizeHandler>();
+        services.AddScoped<Optimization.Optimize.ApproveOptimizationHandler>();
         services.AddScoped<Users.ActiveDriversHandler>();
         return services;
     }

@@ -1,3 +1,4 @@
+using RouteFlow.Application.Abstractions.Routing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RouteFlow.API.Security;
@@ -56,7 +57,20 @@ public sealed class DeliveryRoutesController : ControllerBase
     public Task<DeliveryRouteDto> Get(int id, CancellationToken ct) =>
         _getDeliveryRouteById.HandleAsync(id, ct, User.IsInRole(Access.Driver) ? User.UserId() : null);
 
-    [HttpPost("{id:int}/start")]
+    [HttpGet("{id:int}/geometry")]
+    public async Task<RouteGeometry> Geometry(int id, [FromServices] IRouteGeometryProvider provider,
+        [FromServices] RouteFlow.Application.Abstractions.Repositories.IDeliveryRouteRepository repository, CancellationToken ct)
+    {
+        var route = await repository.GetByIdAsync(id, ct) ?? throw new KeyNotFoundException();
+        if (User.IsInRole(Access.Driver) && route.DriverId != User.UserId())
+            throw new KeyNotFoundException();
+        if (route.WaypointsJson == null)
+            throw new RouteFlow.Domain.BusinessConflictException("No waypoint snapshot exists for this historical route.");
+        var points = System.Text.Json.JsonSerializer.Deserialize<Coordinate[]>(route.WaypointsJson)!;
+        return await provider.GetGeometryAsync(points, ct);
+    }
+
+    [SerializableWrite, HttpPost("{id:int}/start")]
     [Authorize(Roles = Access.Driver)]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Start(int id, CancellationToken ct)
@@ -65,7 +79,7 @@ public sealed class DeliveryRoutesController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:int}/complete")]
+    [SerializableWrite, HttpPost("{id:int}/complete")]
     [Authorize(Roles = Access.Driver)]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Complete(int id, CancellationToken ct)
@@ -74,7 +88,7 @@ public sealed class DeliveryRoutesController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:int}/stops/{stopId:int}/complete")]
+    [SerializableWrite, HttpPost("{id:int}/stops/{stopId:int}/complete")]
     [Authorize(Roles = Access.Driver)]
     [ProducesResponseType(204)]
     public async Task<IActionResult> CompleteStop(int id, int stopId, CancellationToken ct)
@@ -83,7 +97,7 @@ public sealed class DeliveryRoutesController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:int}/cancel")]
+    [SerializableWrite, HttpPost("{id:int}/cancel")]
     [Authorize(Roles = Access.Staff)]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)

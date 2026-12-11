@@ -1,7 +1,9 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace RouteFlow.Application.Warehouses.Update;
 
 public record UpdateWarehouseCommand(
-    string Name,
-    string Address,
-    double Latitude,
-    double Longitude);
+    [StringLength(200)] string Name,
+    [StringLength(500)] string Address,
+    double? Latitude,
+    double? Longitude);

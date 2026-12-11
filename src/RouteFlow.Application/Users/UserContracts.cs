@@ -18,6 +18,7 @@ public record CreateUserRequest(string Email, string FirstName, string LastName,
 public interface IUserDirectory
 {
     Task<UserDto> CreateAsync(CreateUserRequest request, CancellationToken ct);
+    Task<IReadOnlyList<UserDto>> GetByIdsAsync(Guid[] ids, CancellationToken ct);
     Task<UserDto> GetAsync(Guid id, CancellationToken ct);
     Task<IReadOnlyList<UserDto>> ListAsync(CancellationToken ct);
     Task<IReadOnlyList<DriverDto>> DriversAsync(CancellationToken ct);

@@ -134,6 +134,9 @@ namespace RouteFlow.Infrastructure.Migrations
                     b.Property<int>("WarehouseId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("WaypointsJson")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedBy");

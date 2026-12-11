@@ -1,3 +1,3 @@
-﻿namespace RouteFlow.Optimization.Models;
+namespace RouteFlow.Optimization.Models;
 
-public record Vehicle(int Id, int MaxWeight);
+public record Vehicle(int Id, decimal MaxWeight);

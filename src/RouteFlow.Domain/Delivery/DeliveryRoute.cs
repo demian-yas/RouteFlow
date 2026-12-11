@@ -38,6 +38,8 @@ public class DeliveryRoute
 
     public int Id { get; private set; }
 
+    public string? WaypointsJson { get; private set; }
+
     public int VehicleId { get; private set; }
     public Guid DriverId { get; private set; }
     public int WarehouseId { get; private set; }
@@ -71,7 +73,7 @@ public class DeliveryRoute
         long totalDistance,
         DateTimeOffset departureTime,
         DateTimeOffset returnTime,
-        IReadOnlyCollection<DeliveryStop> stops)
+        IReadOnlyCollection<DeliveryStop> stops, string? waypointsJson = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(vehicleId);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(warehouseId);
@@ -105,7 +107,7 @@ public class DeliveryRoute
             totalDistance,
             departureTime,
             returnTime,
-            stops);
+            stops) { WaypointsJson = waypointsJson };
     }
 
     public void Start()

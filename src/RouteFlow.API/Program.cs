@@ -7,6 +7,7 @@ using Microsoft.OpenApi;
 using RouteFlow.API.Errors;
 using RouteFlow.API.Security;
 using RouteFlow.Application;
+using Microsoft.EntityFrameworkCore;
 using RouteFlow.Infrastructure;
 using RouteFlow.Infrastructure.Identity;
 
@@ -23,7 +24,7 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddOptions<JwtSettings>().BindConfiguration("Jwt")
-    .Validate(settings => settings.IsValid(), "Invalid JWT settings. Configure issuer, audience, lifetime and a base64 signing key (32–128 bytes).")
+    .Validate(settings => settings.IsValid(), "Invalid JWT settings. Configure issuer, audience, lifetime and a base64 signing key (32-128 bytes).")
     .ValidateOnStart();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
@@ -45,6 +46,8 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         options.Events.OnTokenValidated = TokenService.ValidateAccountAsync;
     });
 builder.Services.AddAuthorization();
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy.WithOrigins(
+    builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? []).AllowAnyMethod().AllowAnyHeader()));
 builder.Services.AddOpenApi(options =>
 {
     options.AddDocumentTransformer((document, _, _) =>
@@ -68,15 +71,24 @@ builder.Services.AddOpenApi(options =>
 });
 
 var app = builder.Build();
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("OpenApi:Enabled"))
     app.MapOpenApi();
 app.MapControllers();
 
+if (app.Configuration.GetValue<bool>("Database:Migrate"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+}
+app.MapGet("/health", async (ApplicationDbContext db, CancellationToken ct) =>
+    await db.Database.CanConnectAsync(ct) ? Results.Ok() : Results.StatusCode(503));
 var bootstrap = app.Configuration.GetSection("BootstrapAdmin");
 if (bootstrap.Exists())
 {

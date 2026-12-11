@@ -40,7 +40,7 @@ public sealed class WarehousesController : ControllerBase
         return CreatedAtAction(nameof(Get), result);
     }
 
-    [HttpPut]
+    [SerializableWrite, HttpPut]
     [Authorize(Roles = Access.Admin)]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Update(UpdateWarehouseCommand command, CancellationToken ct)

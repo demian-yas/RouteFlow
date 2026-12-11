@@ -1,4 +1,4 @@
-﻿namespace RouteFlow.Domain.Vehicle;
+namespace RouteFlow.Domain.Vehicle;
 
 public class Vehicle
 {
@@ -84,5 +84,7 @@ public class Vehicle
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(licensePlate);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxWeight);
+        if (maxWeight >= 1_000_000_000_000_000m || decimal.Round(maxWeight, 3) != maxWeight)
+            throw new ArgumentOutOfRangeException(nameof(maxWeight));
     }
 }

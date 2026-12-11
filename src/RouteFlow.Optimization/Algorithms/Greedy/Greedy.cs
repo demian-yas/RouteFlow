@@ -1,4 +1,4 @@
-﻿using RouteFlow.Optimization.Constraints;
+using RouteFlow.Optimization.Constraints;
 using RouteFlow.Optimization.Evaluation;
 using RouteFlow.Optimization.Models;
 
@@ -76,6 +76,7 @@ public static class Greedy
             routeResult.Route.TotalTime = routeResult.RouteSchedule.TotalTime;
         }
         
+        routeResults.RemoveAll(result => result.Route.Orders.Count == 0);
         return new OptimizationResult(routeResults, unassignedOrders);
     }
 }

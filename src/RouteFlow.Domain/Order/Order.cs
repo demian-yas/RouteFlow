@@ -182,6 +182,8 @@ public class Order
         ArgumentException.ThrowIfNullOrWhiteSpace(address);
 
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(weight);
+        if (weight >= 1_000_000_000_000_000m || decimal.Round(weight, 3) != weight)
+            throw new ArgumentOutOfRangeException(nameof(weight));
 
         if (!double.IsFinite(latitude) || latitude is < -90 or > 90)
             throw new ArgumentOutOfRangeException(nameof(latitude));

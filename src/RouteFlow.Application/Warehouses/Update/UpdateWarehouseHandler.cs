@@ -1,16 +1,19 @@
 using RouteFlow.Domain;
 using RouteFlow.Application.Abstractions.Repositories;
+using RouteFlow.Application.Abstractions.Routing;
 
 namespace RouteFlow.Application.Warehouses.Update;
 
 public class UpdateWarehouseHandler
 {
+    private readonly AddressCoordinates _coordinates;
     private readonly IWarehouseRepository _warehouseRepository;
     private readonly IDeliveryRouteRepository _deliveryRouteRepository;
 
-    public UpdateWarehouseHandler(IWarehouseRepository warehouseRepository,
+    public UpdateWarehouseHandler(AddressCoordinates coordinates, IWarehouseRepository warehouseRepository,
         IDeliveryRouteRepository deliveryRouteRepository)
     {
+        _coordinates = coordinates;
         _warehouseRepository = warehouseRepository;
         _deliveryRouteRepository = deliveryRouteRepository;
     }
@@ -20,14 +23,16 @@ public class UpdateWarehouseHandler
         var warehouse = await _warehouseRepository.GetAsync(ct)
             ?? throw new KeyNotFoundException("The warehouse was not found.");
 
-        if (warehouse.Latitude != command.Latitude || warehouse.Longitude != command.Longitude)
+        var point = await _coordinates.ResolveAsync(command.Address, command.Latitude, command.Longitude,
+            command.Address.Trim() == warehouse.Address ? new(warehouse.Latitude, warehouse.Longitude) : null, ct);
+        if (warehouse.Latitude != point.Latitude || warehouse.Longitude != point.Longitude)
         {
             var activeRoutes = await _deliveryRouteRepository.GetActiveAsync(ct);
             if (activeRoutes.Count > 0)
                 throw new BusinessConflictException("Warehouse coordinates cannot change while routes are active.");
         }
 
-        warehouse.Update(command.Name, command.Address, command.Latitude, command.Longitude);
+        warehouse.Update(command.Name, command.Address, point.Latitude, point.Longitude);
         await _warehouseRepository.UpdateAsync(warehouse, ct);
         return WarehouseDto.From(warehouse);
     }

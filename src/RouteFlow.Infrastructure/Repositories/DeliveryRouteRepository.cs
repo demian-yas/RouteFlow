@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RouteFlow.Application.Abstractions.Repositories;
 using RouteFlow.Domain.Delivery;
 
@@ -12,6 +12,19 @@ public class DeliveryRouteRepository : IDeliveryRouteRepository
     {
         _dbContext = dbContext;
     }
+
+    public async Task<int[]> WithSerializableApprovalAsync(Func<Task<int[]>> approve, CancellationToken ct)
+    {
+        await using var tx = await _dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+        var ids = await approve();
+        await tx.CommitAsync(ct);
+        return ids;
+    }
+
+    public Task<bool> HasActiveAssignmentAsync(int[] vehicles, Guid[] drivers, CancellationToken ct) =>
+        _dbContext.DeliveryRoutes.AnyAsync(r =>
+            (r.Status == DeliveryRouteStatus.Planned || r.Status == DeliveryRouteStatus.InProgress) &&
+            (vehicles.Contains(r.VehicleId) || drivers.Contains(r.DriverId)), ct);
 
     public async Task AddAsync(
         DeliveryRoute route,

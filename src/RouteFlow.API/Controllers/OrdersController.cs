@@ -50,7 +50,7 @@ public sealed class OrdersController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
 
-    [HttpPut("{id:int}")]
+    [SerializableWrite, HttpPut("{id:int}")]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Update(int id, CreateOrderCommand command, CancellationToken ct)
     {
@@ -59,7 +59,7 @@ public sealed class OrdersController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:int}/cancel")]
+    [SerializableWrite, HttpPost("{id:int}/cancel")]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
     {

@@ -54,7 +54,7 @@ public sealed class VehiclesController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = result.Id }, result);
     }
 
-    [HttpPut("{id:int}")]
+    [SerializableWrite, HttpPut("{id:int}")]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Update(int id, CreateVehicleCommand command, CancellationToken ct)
     {
@@ -63,7 +63,7 @@ public sealed class VehiclesController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:int}/activate")]
+    [SerializableWrite, HttpPost("{id:int}/activate")]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Activate(int id, CancellationToken ct)
     {
@@ -71,7 +71,7 @@ public sealed class VehiclesController : ControllerBase
         return NoContent();
     }
 
-    [HttpPost("{id:int}/deactivate")]
+    [SerializableWrite, HttpPost("{id:int}/deactivate")]
     [ProducesResponseType(204)]
     public async Task<IActionResult> Deactivate(int id, CancellationToken ct)
     {

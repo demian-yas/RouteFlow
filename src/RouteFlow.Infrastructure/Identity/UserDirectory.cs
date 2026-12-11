@@ -21,6 +21,9 @@ public sealed class UserDirectory : IUserDirectory
     private static readonly Expression<Func<User, UserDto>> Profile = u =>
         new UserDto(u.Id, u.Email, u.FirstName, u.LastName, u.Role, u.IsActive, u.CreatedAt, u.UpdatedAt);
 
+    public async Task<IReadOnlyList<UserDto>> GetByIdsAsync(Guid[] ids, CancellationToken ct) =>
+        await _db.Users.Where(u => ids.Contains(u.Id)).Select(Profile).ToListAsync(ct);
+
     public async Task<UserDto> GetAsync(Guid id, CancellationToken ct) =>
         await _db.Users.Where(u => u.Id == id).Select(Profile).SingleOrDefaultAsync(ct)
         ?? throw new KeyNotFoundException();
@@ -44,12 +47,14 @@ public sealed class UserDirectory : IUserDirectory
 
     public async Task UpdateAsync(Guid id, UpdateUserRequest request, CancellationToken ct)
     {
-        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        await using var tx = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
         await LockDirectoryAsync(_db, ct);
         var user = await FindAsync(id, ct);
         if (request.Role != UserRole.Administrator)
             await ProtectLastAdministratorAsync(user, ct);
 
+        if (user.Role == UserRole.Driver && request.Role != user.Role)
+            await EnsureDriverAvailableAsync(id, ct);
         SetProfile(user, request.Email, request.FirstName, request.LastName, request.Role);
         Check(await _manager.UpdateSecurityStampAsync(user));
         await tx.CommitAsync(ct);
@@ -60,16 +65,25 @@ public sealed class UserDirectory : IUserDirectory
         if (!active && id == administratorId)
             throw new BusinessConflictException("You cannot deactivate your own account.");
 
-        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        await using var tx = await _db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
         await LockDirectoryAsync(_db, ct);
         var user = await FindAsync(id, ct);
         if (!active)
             await ProtectLastAdministratorAsync(user, ct);
 
+        if (!active && user.Role == UserRole.Driver)
+            await EnsureDriverAvailableAsync(id, ct);
         user.IsActive = active;
         user.UpdatedAt = DateTimeOffset.UtcNow;
         Check(await _manager.UpdateSecurityStampAsync(user));
         await tx.CommitAsync(ct);
+    }
+
+    private async Task EnsureDriverAvailableAsync(Guid id, CancellationToken ct)
+    {
+        if (await _db.DeliveryRoutes.AnyAsync(r => r.DriverId == id &&
+            (r.Status == Domain.Delivery.DeliveryRouteStatus.Planned || r.Status == Domain.Delivery.DeliveryRouteStatus.InProgress), ct))
+            throw new BusinessConflictException("Driver has an active route.");
     }
 
     internal static Task LockDirectoryAsync(ApplicationDbContext db, CancellationToken ct) =>

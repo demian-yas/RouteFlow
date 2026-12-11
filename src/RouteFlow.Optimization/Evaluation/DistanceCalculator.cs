@@ -1,15 +1,15 @@
-﻿using RouteFlow.Optimization.Models;
+using RouteFlow.Optimization.Models;
 
 namespace RouteFlow.Optimization.Evaluation;
 
 public class DistanceCalculator
 {
     public static long CalculateDistance(
-        IEnumerable<Order> orders, 
+        IEnumerable<Order> orders,
         int[][] distanceMatrix)
     {
         long distance = 0;
-        
+
         int previousIndex = 0;
 
         foreach (var order in orders)
@@ -19,17 +19,17 @@ public class DistanceCalculator
         }
 
         distance += distanceMatrix[previousIndex][0];
-        
+
         return distance;
     }
 
     public static long CalculateAppendDelta(
-        int lastMatrixIndex, 
-        int newMatrixIndex, 
+        int lastMatrixIndex,
+        int newMatrixIndex,
         int[][] distanceMatrix)
     {
-        return distanceMatrix[lastMatrixIndex][newMatrixIndex] + 
-               distanceMatrix[newMatrixIndex][0] - 
+        return (long)distanceMatrix[lastMatrixIndex][newMatrixIndex] +
+               distanceMatrix[newMatrixIndex][0] -
                distanceMatrix[lastMatrixIndex][0];
     }
 }

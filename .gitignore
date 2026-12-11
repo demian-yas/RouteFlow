@@ -478,5 +478,8 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
+.env
+.env.*
+
 # Vim temporary swap files
 *.swp

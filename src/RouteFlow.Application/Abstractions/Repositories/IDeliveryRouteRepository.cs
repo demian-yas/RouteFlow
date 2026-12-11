@@ -1,10 +1,14 @@
-﻿using RouteFlow.Domain.Delivery;
+using RouteFlow.Domain.Delivery;
 using RouteFlow.Domain.Order;
 
 namespace RouteFlow.Application.Abstractions.Repositories;
 
 public interface IDeliveryRouteRepository
 {
+    Task<int[]> WithSerializableApprovalAsync(Func<Task<int[]>> approve, CancellationToken ct);
+
+    Task<bool> HasActiveAssignmentAsync(int[] vehicles, Guid[] drivers, CancellationToken ct);
+
     Task AddAsync(
         DeliveryRoute route,
         CancellationToken ct = default);

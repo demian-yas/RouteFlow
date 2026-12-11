@@ -18,6 +18,12 @@ internal sealed class ApiExceptionHandler : IExceptionHandler
     {
         var (status, title) = exception switch
         {
+            TimeoutException => (504, "Routing or geocoding service timed out."),
+            InvalidDataException ex when ex.Message.StartsWith("Invalid or unreachable OSRM", StringComparison.Ordinal) =>
+                (502, "OSRM returned an invalid or unreachable road segment."),
+            HttpRequestException or InvalidDataException => (502, "Routing or geocoding service returned an unusable response."),
+            _ when exception.GetBaseException() is PostgresException { SqlState: "40001" or "40P01" } =>
+                (409, "Concurrent modification. Refresh and retry."),
             ArgumentException => (400, "Invalid request."),
             KeyNotFoundException => (404, "Resource not found."),
             BusinessConflictException conflict => (409, conflict.Message),

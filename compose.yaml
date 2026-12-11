@@ -1,0 +1,46 @@
+name: routeflow
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: routeflow
+      POSTGRES_USER: routeflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routeflow -d routeflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${ROUTEFLOW_PORT:-5188}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__RouteFlow: "Host=db;Database=routeflow;Username=routeflow;Password=${DB_PASSWORD}"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY}
+      BootstrapAdmin__Email: ${ADMIN_EMAIL:?Set ADMIN_EMAIL}
+      BootstrapAdmin__Password: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      BootstrapAdmin__FirstName: Local
+      BootstrapAdmin__LastName: Administrator
+      Database__Migrate: "true"
+      OpenApi__Enabled: "true"
+      Cors__Origins__0: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      Osrm__BaseUrl: ${OSRM_URL:-http://host.docker.internal:5190}
+      Geocoding__PublicDemoDataOnly: ${PUBLIC_DEMO_DATA_ONLY:-false}
+      Geocoding__Enabled: ${GEOCODING_ENABLED:-false}
+      Geocoding__BaseUrl: ${GEOCODING_URL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+volumes:
+  pgdata:

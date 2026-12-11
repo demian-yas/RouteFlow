@@ -1,10 +1,12 @@
-﻿namespace RouteFlow.Application.Orders.Create;
+using System.ComponentModel.DataAnnotations;
 
-public record CreateOrderCommand(string RecipientName,
-    string RecipientPhone,
-    string Address,
-    double Latitude,
-    double Longitude,
+namespace RouteFlow.Application.Orders.Create;
+
+public record CreateOrderCommand([StringLength(200)] string RecipientName,
+    [StringLength(30)] string RecipientPhone,
+    [StringLength(500)] string Address,
+    double? Latitude,
+    double? Longitude,
     decimal Weight,
     DateTimeOffset DeadlineTime,
-    string? Comment);
+    [StringLength(1000)] string? Comment);

@@ -5,8 +5,8 @@ public record UpdateOrderCommand(
     string RecipientName,
     string RecipientPhone,
     string Address,
-    double Latitude,
-    double Longitude,
+    double? Latitude,
+    double? Longitude,
     decimal Weight,
     DateTimeOffset DeadlineTime,
     string? Comment);
