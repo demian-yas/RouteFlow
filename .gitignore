@@ -480,6 +480,12 @@ $RECYCLE.BIN/
 
 .env
 .env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+pgdata/
+*.dump
+RouteFlow-distribution.zip
 
 # Vim temporary swap files
 *.swp

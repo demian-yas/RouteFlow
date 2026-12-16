@@ -72,6 +72,21 @@ builder.Services.AddOpenApi(options =>
 
 var app = builder.Build();
 
+// Local operator command, invoked via Docker stdin. Never exposed as an HTTP action.
+if (args is ["--create-recovery-admin"])
+{
+    var email = Console.ReadLine();
+    var password = Console.ReadLine();
+    if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+        throw new InvalidOperationException("Recovery requires an unused email and a password on stdin.");
+    await using var scope = app.Services.CreateAsyncScope();
+    var directory = scope.ServiceProvider.GetRequiredService<RouteFlow.Application.Users.IUserDirectory>();
+    await directory.CreateAsync(new(email, "Recovery", "Administrator",
+        RouteFlow.Domain.Users.UserRole.Administrator, password), CancellationToken.None);
+    Console.WriteLine("Recovery administrator created.");
+    return;
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();

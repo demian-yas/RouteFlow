@@ -1,5 +1,22 @@
 name: routeflow
 services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_TILE_URL: ${VITE_TILE_URL:-}
+        VITE_TILE_ATTRIBUTION: ${VITE_TILE_ATTRIBUTION:-}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
   db:
     image: postgres:17
     environment:
@@ -30,7 +47,7 @@ services:
       BootstrapAdmin__LastName: Administrator
       Database__Migrate: "true"
       OpenApi__Enabled: "true"
-      Cors__Origins__0: ${FRONTEND_ORIGIN:-http://localhost:5173}
+      Cors__Origins__0: ${FRONTEND_ORIGIN:-http://localhost:${FRONTEND_PORT:-5173}}
       Osrm__BaseUrl: ${OSRM_URL:-http://host.docker.internal:5190}
       Geocoding__PublicDemoDataOnly: ${PUBLIC_DEMO_DATA_ONLY:-false}
       Geocoding__Enabled: ${GEOCODING_ENABLED:-false}
